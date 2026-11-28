@@ -10,27 +10,46 @@
     <h2>Latest X Layer block:</h2>
     <p id="block">Loading...</p>
 
+    <h2>TapeOut processors on X Layer:</h2>
+    <p id="processors">Loading...</p>
+
     <script>
-      async function getBlock() {
+      const RPC = "https://rpc.xlayer.tech";
+      const FACTORY = "0x1f09daefa827f02cbb40967cc91b259763760761";
+
+      async function rpc(method, params) {
+        const response = await fetch(RPC, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", method, params, id: 1 })
+        });
+        const data = await response.json();
+        return data.result;
+      }
+
+      async function showBlock() {
         try {
-          const response = await fetch("https://rpc.xlayer.tech", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              jsonrpc: "2.0",
-              method: "eth_blockNumber",
-              params: [],
-              id: 1
-            })
-          });
-          const data = await response.json();
-          const blockNumber = parseInt(data.result, 16);
-          document.getElementById("block").textContent = blockNumber;
-        } catch (error) {
+          const result = await rpc("eth_blockNumber", []);
+          document.getElementById("block").textContent = parseInt(result, 16);
+        } catch (e) {
           document.getElementById("block").textContent = "Could not load data.";
         }
       }
-      getBlock();
+
+      async function showProcessors() {
+        try {
+          const result = await rpc("eth_call", [
+            { to: FACTORY, data: "0xa94da8a7" },
+            "latest"
+          ]);
+          document.getElementById("processors").textContent = parseInt(result, 16);
+        } catch (e) {
+          document.getElementById("processors").textContent = "Could not load data.";
+        }
+      }
+
+      showBlock();
+      showProcessors();
     </script>
   </body>
 </html>
