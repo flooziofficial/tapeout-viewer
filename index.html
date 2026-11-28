@@ -1,21 +1,35 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title>My TapeOut Project</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TapeOut Explained</title>
+    <style>
+      body { font-family: Arial, sans-serif; max-width: 720px; margin: 30px auto; padding: 0 16px; line-height: 1.5; }
+      .card { border: 1px solid #ccc; border-radius: 8px; padding: 10px 14px; margin: 8px 0; word-break: break-all; }
+      .small { color: #666; font-size: 14px; }
+    </style>
   </head>
   <body>
-    <h1>Hello, TapeOut!</h1>
-    <p>My project for the X Layer TapeOut Accelerate hackathon.</p>
+    <h1>TapeOut Explained</h1>
+    <p>
+      TapeOut lets anyone build working logic circuits on a blockchain.
+      A <b>processor</b> is a workspace where circuits are made.
+      This page reads live data from X Layer to show what exists.
+    </p>
 
-    <h2>Latest X Layer block:</h2>
-    <p id="block">Loading...</p>
+    <h2>Live numbers</h2>
+    <p>Latest X Layer block: <b id="block">Loading...</b></p>
+    <p>TapeOut processors: <b id="processors">Loading...</b></p>
 
-    <h2>TapeOut processors on X Layer:</h2>
-    <p id="processors">Loading...</p>
+    <h2>Newest processors</h2>
+    <p class="small" id="status">Loading...</p>
+    <div id="list"></div>
 
     <script>
       const RPC = "https://rpc.xlayer.tech";
       const FACTORY = "0x1f09daefa827f02cbb40967cc91b259763760761";
+      const HOW_MANY = 10;
 
       async function rpc(method, params) {
         const response = await fetch(RPC, {
@@ -24,7 +38,45 @@
           body: JSON.stringify({ jsonrpc: "2.0", method, params, id: 1 })
         });
         const data = await response.json();
+        if (data.error) throw new Error(data.error.message);
         return data.result;
+      }
+
+      function call(to, data) {
+        return rpc("eth_call", [{ to, data }, "latest"]);
+      }
+
+      function pad(n) {
+        return n.toString(16).padStart(64, "0");
+      }
+
+      function decodeString(hex) {
+        const h = hex.slice(2);
+        const length = parseInt(h.slice(64, 128), 16);
+        const bytes = h.slice(128, 128 + length * 2).match(/.{2}/g) || [];
+        return new TextDecoder().decode(
+          new Uint8Array(bytes.map(b => parseInt(b, 16)))
+        );
+      }
+
+      async function getProcessor(i) {
+        let result;
+        try {
+          result = await call(FACTORY, "0x4bc7cbbd" + pad(i)); // cpuAt(i)
+        } catch (e) {
+          result = await call(FACTORY, "0xd2c26963" + pad(i)); // cpus(i)
+        }
+        return "0x" + result.slice(-40);
+      }
+
+      async function getName(address) {
+        try {
+          const result = await call(address, "0x06fdde03"); // name()
+          const name = decodeString(result).trim();
+          return name || "(no name)";
+        } catch (e) {
+          return "(no name)";
+        }
       }
 
       async function showBlock() {
@@ -32,19 +84,36 @@
           const result = await rpc("eth_blockNumber", []);
           document.getElementById("block").textContent = parseInt(result, 16);
         } catch (e) {
-          document.getElementById("block").textContent = "Could not load data.";
+          document.getElementById("block").textContent = "Could not load";
         }
       }
 
       async function showProcessors() {
+        const status = document.getElementById("status");
+        const list = document.getElementById("list");
         try {
-          const result = await rpc("eth_call", [
-            { to: FACTORY, data: "0xa94da8a7" },
-            "latest"
-          ]);
-          document.getElementById("processors").textContent = parseInt(result, 16);
+          const countHex = await call(FACTORY, "0xa94da8a7"); // cpuCount()
+          const count = parseInt(countHex, 16);
+          document.getElementById("processors").textContent = count;
+          status.textContent = "";
+
+          for (let i = count - 1; i >= Math.max(0, count - HOW_MANY); i--) {
+            const address = await getProcessor(i);
+            const name = await getName(address);
+            const card = document.createElement("div");
+            card.className = "card";
+            card.innerHTML =
+              "<b></b> <span class='small'>#" + i + "</span><br>" +
+              "<span class='small'></span><br>" +
+              "<a target='_blank' rel='noopener'>View on explorer</a>";
+            card.querySelector("b").textContent = name;
+            card.querySelectorAll("span")[1].textContent = address;
+            card.querySelector("a").href =
+              "https://www.oklink.com/xlayer/address/" + address;
+            list.appendChild(card);
+          }
         } catch (e) {
-          document.getElementById("processors").textContent = "Could not load data.";
+          status.textContent = "Could not load the list: " + e.message;
         }
       }
 
