@@ -5,6 +5,32 @@
   </head>
   <body>
     <h1>Hello, TapeOut!</h1>
-    <p>This is my first project for the X Layer TapeOut Accelerate hackathon.</p>
+    <p>My project for the X Layer TapeOut Accelerate hackathon.</p>
+
+    <h2>Latest X Layer block:</h2>
+    <p id="block">Loading...</p>
+
+    <script>
+      async function getBlock() {
+        try {
+          const response = await fetch("https://rpc.xlayer.tech", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              jsonrpc: "2.0",
+              method: "eth_blockNumber",
+              params: [],
+              id: 1
+            })
+          });
+          const data = await response.json();
+          const blockNumber = parseInt(data.result, 16);
+          document.getElementById("block").textContent = blockNumber;
+        } catch (error) {
+          document.getElementById("block").textContent = "Could not load data.";
+        }
+      }
+      getBlock();
+    </script>
   </body>
 </html>
