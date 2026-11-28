@@ -3,116 +3,144 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>TapeOut Explained</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231B2A41'/%3E%3Ctext x='50' y='70' font-size='60' text-anchor='middle' fill='%23F6EFE0' font-family='Georgia' font-weight='bold'%3ET%3C/text%3E%3C/svg%3E" />
+    <title>TapeGuide</title>
+    <meta name="description" content="TapeGuide: TapeOut explained in plain language, with live data from X Layer." />
+    <link rel="icon" type="image/png" href="tapeguide-256.png" />
     <style>
       :root {
-        --navy: #1B2A41;
-        --navy-soft: #27405F;
-        --cream: #F6EFE0;
-        --paper: #FFFBF3;
-        --orange: #E8743B;
-        --ink: #22303F;
-        --muted: #6B7785;
-        --line: #E6DCC8;
+        --cream: #FDF8E7;
+        --cream2: #F7EDD0;
+        --navy: #0B2F66;
+        --navy2: #14407F;
+        --orange: #FF8F0A;
+        --orange-dark: #E27A00;
+        --ink: #1D2B40;
+        --muted: #667388;
+        --line: #E8DCBC;
+        --good: #2FA36B;
       }
       * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        background: var(--paper);
-        color: var(--ink);
-        line-height: 1.6;
-      }
-      h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; line-height: 1.2; }
-      .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--cream); color: var(--ink); line-height: 1.6; }
+      h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; line-height: 1.15; margin: 0; }
+      .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+      /* Top bar */
+      .nav { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; font-weight: 600; font-size: 0.95rem; }
+      .nav a { color: var(--navy); text-decoration: none; margin-left: 20px; }
+      .nav a:hover { color: var(--orange-dark); }
+      .brand { font-family: Georgia, serif; font-size: 1.2rem; color: var(--navy); }
 
       /* Hero */
-      .hero { background: var(--navy); color: var(--cream); padding: 56px 0 72px; }
-      .hero .wrap { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
-      .logo { width: 96px; height: 96px; border-radius: 22px; flex: none; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
-      .hero h1 { margin: 0 0 8px; font-size: 2.6rem; }
-      .hero p { margin: 0; font-size: 1.15rem; color: #D9D2C0; max-width: 560px; }
-      .badge { display: inline-block; margin-top: 14px; font-size: 0.8rem; color: var(--navy); background: var(--orange); padding: 4px 12px; border-radius: 999px; font-weight: 600; }
+      .hero { padding: 10px 0 70px; }
+      .hero .wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 30px; align-items: center; }
+      .pill { display: inline-block; background: var(--navy); color: var(--cream); padding: 6px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; letter-spacing: .02em; }
+      .hero h1 { font-size: 3.4rem; color: var(--navy); margin: 16px 0 14px; }
+      .hero h1 span { color: var(--orange); }
+      .hero p { font-size: 1.2rem; color: #3B4A60; margin: 0 0 24px; max-width: 480px; }
+      .btn { display: inline-block; background: var(--orange); color: #fff; font-weight: 700; padding: 14px 26px; border-radius: 999px; text-decoration: none; box-shadow: 0 6px 0 var(--orange-dark); transition: transform .1s, box-shadow .1s; }
+      .btn:hover { transform: translateY(2px); box-shadow: 0 4px 0 var(--orange-dark); }
+      .btn.ghost { background: transparent; color: var(--navy); box-shadow: none; border: 2px solid var(--navy); margin-left: 10px; }
+      .logo { width: 100%; max-width: 380px; justify-self: center; animation: float 5s ease-in-out infinite; }
+      @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
-      /* Stats */
-      .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: -40px; }
-      .stat { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px 24px; box-shadow: 0 6px 18px rgba(27,42,65,.10); }
-      .stat .label { color: var(--muted); font-size: 0.9rem; }
-      .stat .value { font-family: Georgia, serif; font-size: 2.2rem; color: var(--navy); font-weight: bold; }
-      .stat .dot { display: inline-block; width: 9px; height: 9px; background: #3BB273; border-radius: 50%; margin-right: 6px; }
+      /* Stats band */
+      .band { background: var(--navy); color: var(--cream); padding: 34px 0; }
+      .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+      .stat { background: var(--navy2); border-radius: 18px; padding: 20px 24px; }
+      .stat .label { color: #BFD0EC; font-size: 0.9rem; }
+      .stat .value { font-family: Georgia, serif; font-size: 2.4rem; font-weight: bold; color: #fff; }
+      .dot { display: inline-block; width: 9px; height: 9px; background: var(--good); border-radius: 50%; margin-right: 8px; animation: pulse 1.6s infinite; }
+      @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(47,163,107,.6);} 100% { box-shadow: 0 0 0 9px rgba(47,163,107,0);} }
 
-      section { margin: 56px 0; }
-      h2 { font-size: 1.7rem; color: var(--navy); margin: 0 0 6px; }
-      .lead { color: var(--muted); margin: 0 0 22px; }
+      section { padding: 60px 0 10px; }
+      h2 { font-size: 2rem; color: var(--navy); }
+      .lead { color: var(--muted); margin: 8px 0 26px; max-width: 620px; }
 
-      /* Flow */
-      .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
-      .step { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; position: relative; }
-      .step .num { width: 34px; height: 34px; border-radius: 50%; background: var(--orange); color: #fff; font-weight: bold; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
-      .step h3 { margin: 0 0 6px; color: var(--navy); font-size: 1.15rem; }
-      .step p { margin: 0; font-size: 0.95rem; color: #43505E; }
+      /* Playground */
+      .play { background: #fff; border: 2px solid var(--line); border-radius: 22px; padding: 26px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 26px; }
+      .gate { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+      .switches { display: flex; flex-direction: column; gap: 14px; }
+      .sw { border: 3px solid var(--navy); background: #fff; color: var(--navy); font-weight: 800; font-size: 1.05rem; padding: 12px 18px; border-radius: 14px; cursor: pointer; min-width: 92px; transition: all .15s; }
+      .sw.on { background: var(--orange); border-color: var(--orange-dark); color: #fff; }
+      .wire { width: 28px; height: 6px; background: var(--navy); border-radius: 3px; }
+      .chip { background: var(--navy); color: var(--cream); font-family: Georgia, serif; font-weight: bold; font-size: 1.4rem; padding: 26px 22px; border-radius: 22px 60px 60px 22px; }
+      .lamp { width: 68px; height: 68px; border-radius: 50%; border: 4px solid var(--navy); background: #E9E2CC; display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--navy); font-size: 1.2rem; transition: all .2s; }
+      .lamp.on { background: var(--orange); border-color: var(--orange-dark); color: #fff; box-shadow: 0 0 22px rgba(255,143,10,.7); }
+      .side h3 { color: var(--navy); font-size: 1.15rem; margin-bottom: 8px; }
+      table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+      th, td { padding: 7px 10px; text-align: center; border-bottom: 1px solid var(--line); }
+      th { color: var(--muted); font-weight: 600; }
+      tr.hit td { background: #FFE9C6; font-weight: 800; color: var(--navy); }
+      .tie { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 0.95rem; cursor: pointer; }
+      .tie input { width: 18px; height: 18px; accent-color: var(--orange); }
+      .note { background: var(--cream2); border-radius: 12px; padding: 10px 14px; margin-top: 14px; font-size: 0.92rem; }
 
-      .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 14px; }
-      .fact { background: var(--cream); border-radius: 16px; padding: 16px 20px; }
+      /* Steps */
+      .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+      .step { background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 22px; }
+      .step .num { width: 38px; height: 38px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+      .step h3 { color: var(--navy); font-size: 1.25rem; margin-bottom: 6px; }
+      .step p { margin: 0; color: #3F4D62; font-size: 0.97rem; }
+      .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+      .fact { background: var(--cream2); border-radius: 16px; padding: 16px 20px; }
       .fact b { color: var(--navy); }
       .fact p { margin: 6px 0 0; font-size: 0.95rem; }
       .source { color: var(--muted); font-size: 0.85rem; margin-top: 14px; }
 
-      /* Who */
-      .who { background: var(--navy); color: var(--cream); border-radius: 20px; padding: 28px; }
-      .who h2 { color: var(--cream); }
-      .who p { margin: 8px 0 0; color: #D9D2C0; }
+      .who { background: var(--navy); color: var(--cream); border-radius: 24px; padding: 34px; }
+      .who h2 { color: #fff; }
+      .who p { margin: 10px 0 0; color: #D6E0F2; max-width: 640px; }
 
       /* Browse */
-      .search { width: 100%; padding: 14px 18px; font-size: 1rem; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
+      .search { width: 100%; padding: 15px 20px; font-size: 1rem; border: 2px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); }
       .search:focus { outline: none; border-color: var(--orange); }
-      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; margin-top: 16px; }
-      .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; transition: transform .15s, box-shadow .15s; }
-      .card:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(27,42,65,.12); }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-top: 16px; }
+      .card { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; transition: transform .15s, box-shadow .15s, border-color .15s; }
+      .card:hover { transform: translateY(-4px); box-shadow: 0 10px 22px rgba(11,47,102,.13); border-color: var(--orange); }
       .card .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-      .card .name { font-family: Georgia, serif; font-weight: bold; font-size: 1.05rem; color: var(--navy); word-break: break-word; }
-      .card .idx { color: var(--orange); font-weight: 600; font-size: 0.85rem; white-space: nowrap; }
+      .card .name { font-family: Georgia, serif; font-weight: bold; font-size: 1.08rem; color: var(--navy); word-break: break-word; }
+      .card .idx { color: var(--orange-dark); font-weight: 700; font-size: 0.85rem; white-space: nowrap; }
       .card .addr { font-family: Consolas, Menlo, monospace; font-size: 0.78rem; color: var(--muted); word-break: break-all; }
-      .card a { color: var(--navy); font-weight: 600; font-size: 0.9rem; text-decoration: none; margin-top: 4px; }
-      .card a:hover { color: var(--orange); }
+      .card a { color: var(--navy); font-weight: 700; font-size: 0.9rem; text-decoration: none; margin-top: 4px; }
+      .card a:hover { color: var(--orange-dark); }
       .status { color: var(--muted); margin: 14px 0 0; }
-      .more { display: block; margin: 22px auto 0; padding: 12px 28px; font-size: 1rem; font-weight: 600; background: var(--orange); color: #fff; border: none; border-radius: 999px; cursor: pointer; }
-      .more:hover { background: #d1642f; }
+      .status.err { color: #B3361F; }
+      .more, .retry { display: block; margin: 24px auto 0; padding: 13px 30px; font-size: 1rem; font-weight: 700; background: var(--orange); color: #fff; border: none; border-radius: 999px; cursor: pointer; box-shadow: 0 5px 0 var(--orange-dark); }
+      .more:hover, .retry:hover { transform: translateY(2px); box-shadow: 0 3px 0 var(--orange-dark); }
       .more:disabled { opacity: .6; cursor: default; }
 
-      footer { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 0.85rem; }
-      @media (max-width: 520px) { .hero h1 { font-size: 2rem; } }
+      footer { margin-top: 70px; background: var(--navy); color: #BFD0EC; padding: 30px 0 40px; font-size: 0.88rem; }
+      footer b { color: #fff; }
+
+      @media (max-width: 760px) {
+        .hero .wrap, .play { grid-template-columns: 1fr; }
+        .hero h1 { font-size: 2.5rem; }
+        .logo { max-width: 260px; order: -1; }
+        .btn.ghost { margin: 12px 0 0; }
+      }
     </style>
   </head>
   <body>
+    <div class="wrap nav">
+      <span class="brand">TapeGuide</span>
+      <span><a href="#play">Play</a><a href="#learn">Learn</a><a href="#browse">Browse</a></span>
+    </div>
+
     <header class="hero">
       <div class="wrap">
-        <svg class="logo" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-label="TapeOut Explained logo">
-          <rect width="256" height="256" fill="#27405F"/>
-          <g transform="translate(-8,0)">
-            <g stroke="#F6EFE0" stroke-width="10" stroke-linecap="round">
-              <line x1="40" y1="104" x2="92" y2="104"/>
-              <line x1="40" y1="152" x2="92" y2="152"/>
-              <line x1="204" y1="128" x2="232" y2="128"/>
-            </g>
-            <path d="M88 72 H128 A56 56 0 0 1 128 184 H88 Z" fill="#F6EFE0"/>
-            <circle cx="192" cy="128" r="12" fill="#27405F" stroke="#E8743B" stroke-width="8"/>
-            <path d="M104 104 H148 V120 H134 V160 H118 V120 H104 Z" fill="#1B2A41"/>
-            <circle cx="40" cy="104" r="7" fill="#E8743B"/>
-            <circle cx="40" cy="152" r="7" fill="#E8743B"/>
-          </g>
-        </svg>
         <div>
-          <h1>TapeOut Explained</h1>
-          <p>TapeOut, in plain language. Learn how it works, then explore what really exists on X Layer, live.</p>
-          <span class="badge">Built for the X Layer TapeOut Accelerate hackathon</span>
+          <span class="pill">X Layer TapeOut Accelerate hackathon entry</span>
+          <h1>TapeOut, <span>finally explained.</span></h1>
+          <p>Learn how people build real computer circuits on a blockchain, then explore what exists on X Layer right now. No coding needed.</p>
+          <a class="btn" href="#play">Try it</a><a class="btn ghost" href="#browse">Browse live data</a>
         </div>
+        <img class="logo" src="tapeguide-512.png" alt="TapeGuide logo: a logic gate with an open book" />
       </div>
     </header>
 
-    <main class="wrap">
-      <div class="stats">
+    <div class="band">
+      <div class="wrap stats">
         <div class="stat">
           <div class="label"><span class="dot"></span>Latest X Layer block</div>
           <div class="value" id="block">...</div>
@@ -122,8 +150,38 @@
           <div class="value" id="processors">...</div>
         </div>
       </div>
+    </div>
 
-      <section>
+    <main class="wrap">
+      <section id="play">
+        <h2>Play with the one gate that builds everything</h2>
+        <p class="lead">TapeOut is built from a single part called a NAND gate. Flip the switches and watch the light.</p>
+        <div class="play">
+          <div>
+            <div class="gate">
+              <div class="switches">
+                <button class="sw" id="swA">A = 0</button>
+                <button class="sw" id="swB">B = 0</button>
+              </div>
+              <div class="wire"></div>
+              <div class="chip">NAND</div>
+              <div class="wire"></div>
+              <div class="lamp" id="lamp">1</div>
+            </div>
+            <label class="tie"><input type="checkbox" id="tie" /> Connect both inputs together</label>
+            <div class="note" id="note"></div>
+          </div>
+          <div class="side">
+            <h3>The rule</h3>
+            <table>
+              <thead><tr><th>A</th><th>B</th><th>Output</th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="learn">
         <h2>TapeOut in 60 seconds</h2>
         <p class="lead">Three ideas are enough to get started.</p>
         <div class="flow">
@@ -154,60 +212,119 @@
       <section>
         <div class="who">
           <h2>Who is this for?</h2>
-          <p>Anyone curious about TapeOut who finds it confusing: students, new builders and community members. This page shows what really exists on X Layer right now.</p>
+          <p>Anyone curious about TapeOut who finds it confusing: students, new builders and community members. TapeGuide explains first, then shows what really exists on X Layer right now.</p>
         </div>
       </section>
 
-      <section>
+      <section id="browse">
         <h2>Browse processors</h2>
         <p class="lead">Every processor created through the TapeOut factory, newest first. Read live from the blockchain.</p>
         <input class="search" id="search" placeholder="Search by name or address (searches the ones loaded)" />
         <p class="status" id="status">Loading...</p>
         <div class="grid" id="list"></div>
         <button class="more" id="more" style="display:none">Load 10 more</button>
+        <button class="retry" id="retry" style="display:none">Try again</button>
       </section>
     </main>
 
     <footer>
-      <div class="wrap">Unofficial community project. Not affiliated with X Layer or TapeOut. Data is read live from X Layer and is not financial advice.</div>
+      <div class="wrap"><b>TapeGuide</b> is an unofficial community project. Not affiliated with X Layer or TapeOut. Data is read live from X Layer and is not financial advice.</div>
     </footer>
 
     <script>
-      const RPC = "https://rpc.xlayer.tech";
-      const FACTORY = "0x1f09daefa827f02cbb40967cc91b259763760761";
-      const STEP = 10;
-      let nextIndex = 0; // the next processor number to load (counts down)
+      /* ---------- NAND playground ---------- */
+      (function () {
+        var a = 0, b = 0, tied = false;
+        var swA = document.getElementById("swA");
+        var swB = document.getElementById("swB");
+        var lamp = document.getElementById("lamp");
+        var tie = document.getElementById("tie");
+        var note = document.getElementById("note");
+        var rows = document.getElementById("rows");
+
+        function nand(x, y) { return (x && y) ? 0 : 1; }
+
+        function render() {
+          if (tied) b = a;
+          var out = nand(a, b);
+          swA.textContent = "A = " + a; swA.className = "sw" + (a ? " on" : "");
+          swB.textContent = "B = " + b; swB.className = "sw" + (b ? " on" : "");
+          swB.disabled = tied; swB.style.opacity = tied ? 0.6 : 1;
+          lamp.textContent = out; lamp.className = "lamp" + (out ? " on" : "");
+          note.textContent = tied
+            ? "With both inputs tied together, the output is always the opposite of the input. A NAND has just become a NOT gate."
+            : "The light turns off only when both inputs are 1. Everything else in TapeOut is built by wiring this one rule together.";
+          var html = "";
+          for (var i = 0; i < 4; i++) {
+            var x = i >> 1, y = i & 1;
+            var hit = (x === a && y === b) ? " class='hit'" : "";
+            html += "<tr" + hit + "><td>" + x + "</td><td>" + y + "</td><td>" + nand(x, y) + "</td></tr>";
+          }
+          rows.innerHTML = html;
+        }
+
+        swA.addEventListener("click", function () { a = a ? 0 : 1; render(); });
+        swB.addEventListener("click", function () { b = b ? 0 : 1; render(); });
+        tie.addEventListener("change", function () { tied = tie.checked; render(); });
+        render();
+      })();
+
+      /* ---------- Live X Layer data ---------- */
+      var ENDPOINTS = ["https://rpc.xlayer.tech", "https://xlayerrpc.okx.com"];
+      var FACTORY = "0x1f09daefa827f02cbb40967cc91b259763760761";
+      var STEP = 10;
+      var nextIndex = 0;
+      var total = 0;
+      var busy = false;
+
+      function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+      async function rpcOnce(url, method, params) {
+        var controller = new AbortController();
+        var timer = setTimeout(function () { controller.abort(); }, 9000);
+        try {
+          var response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", method: method, params: params, id: 1 }),
+            signal: controller.signal
+          });
+          var data = await response.json();
+          if (data.error) throw new Error(data.error.message || "RPC error");
+          return data.result;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
 
       async function rpc(method, params) {
-        const response = await fetch(RPC, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ jsonrpc: "2.0", method, params, id: 1 })
-        });
-        const data = await response.json();
-        if (data.error) throw new Error(data.error.message);
-        return data.result;
+        var lastError;
+        for (var round = 0; round < 3; round++) {
+          for (var i = 0; i < ENDPOINTS.length; i++) {
+            try {
+              return await rpcOnce(ENDPOINTS[i], method, params);
+            } catch (e) {
+              lastError = e;
+              if (e && /revert|execution|invalid/i.test(String(e.message))) throw e;
+            }
+          }
+          await sleep(600 * (round + 1));
+        }
+        throw lastError || new Error("Network problem");
       }
 
-      function call(to, data) {
-        return rpc("eth_call", [{ to, data }, "latest"]);
-      }
-
-      function pad(n) {
-        return n.toString(16).padStart(64, "0");
-      }
+      function call(to, data) { return rpc("eth_call", [{ to: to, data: data }, "latest"]); }
+      function pad(n) { return n.toString(16).padStart(64, "0"); }
 
       function decodeString(hex) {
-        const h = hex.slice(2);
-        const length = parseInt(h.slice(64, 128), 16);
-        const bytes = h.slice(128, 128 + length * 2).match(/.{2}/g) || [];
-        return new TextDecoder().decode(
-          new Uint8Array(bytes.map(b => parseInt(b, 16)))
-        );
+        var h = hex.slice(2);
+        var length = parseInt(h.slice(64, 128), 16);
+        var pairs = h.slice(128, 128 + length * 2).match(/.{2}/g) || [];
+        return new TextDecoder().decode(new Uint8Array(pairs.map(function (p) { return parseInt(p, 16); })));
       }
 
       async function getProcessor(i) {
-        let result;
+        var result;
         try {
           result = await call(FACTORY, "0x4bc7cbbd" + pad(i)); // cpuAt(i)
         } catch (e) {
@@ -218,8 +335,8 @@
 
       async function getName(address) {
         try {
-          const result = await call(address, "0x06fdde03"); // name()
-          const name = decodeString(result).trim();
+          var result = await call(address, "0x06fdde03"); // name()
+          var name = decodeString(result).trim();
           return name || "(no name)";
         } catch (e) {
           return "(no name)";
@@ -227,5 +344,93 @@
       }
 
       async function showBlock() {
+        var el = document.getElementById("block");
         try {
-          const result = await
+          var result = await rpc("eth_blockNumber", []);
+          el.textContent = parseInt(result, 16).toLocaleString("en-US");
+        } catch (e) {
+          el.textContent = "unavailable";
+        }
+      }
+
+      function setStatus(text, isError) {
+        var s = document.getElementById("status");
+        s.textContent = text;
+        s.className = "status" + (isError ? " err" : "");
+      }
+
+      async function loadMore() {
+        if (busy) return;
+        busy = true;
+        var list = document.getElementById("list");
+        var more = document.getElementById("more");
+        var retry = document.getElementById("retry");
+        more.disabled = true; retry.style.display = "none";
+        setStatus("Loading...", false);
+        try {
+          var stop = Math.max(0, nextIndex - STEP);
+          for (var i = nextIndex - 1; i >= stop; i--) {
+            var address = await getProcessor(i);
+            var name = await getName(address);
+            var card = document.createElement("div");
+            card.className = "card";
+            card.innerHTML =
+              "<div class='top'><span class='name'></span><span class='idx'></span></div>" +
+              "<div class='addr'></div>" +
+              "<a target='_blank' rel='noopener'>View on explorer &rarr;</a>";
+            card.querySelector(".name").textContent = name;
+            card.querySelector(".idx").textContent = "#" + i;
+            card.querySelector(".addr").textContent = address;
+            card.querySelector("a").href = "https://www.oklink.com/xlayer/address/" + address;
+            card.setAttribute("data-search", (name + " " + address).toLowerCase());
+            list.appendChild(card);
+            nextIndex = i;
+          }
+          setStatus("", false);
+          more.style.display = nextIndex > 0 ? "block" : "none";
+          applyFilter();
+        } catch (e) {
+          setStatus("Could not load the list (" + e.message + "). Check your connection and try again.", true);
+          retry.style.display = "block";
+          more.style.display = "none";
+        }
+        more.disabled = false;
+        busy = false;
+      }
+
+      function applyFilter() {
+        var text = document.getElementById("search").value.trim().toLowerCase();
+        var cards = document.querySelectorAll("#list .card");
+        for (var i = 0; i < cards.length; i++) {
+          cards[i].style.display = cards[i].getAttribute("data-search").indexOf(text) !== -1 ? "flex" : "none";
+        }
+      }
+
+      async function start() {
+        var retry = document.getElementById("retry");
+        retry.style.display = "none";
+        try {
+          if (!total) {
+            var countHex = await call(FACTORY, "0xa94da8a7"); // cpuCount()
+            total = parseInt(countHex, 16);
+            nextIndex = total;
+          }
+          document.getElementById("processors").textContent = total.toLocaleString("en-US");
+          await loadMore();
+        } catch (e) {
+          document.getElementById("processors").textContent = "unavailable";
+          setStatus("Could not reach X Layer (" + e.message + "). Check your connection and try again.", true);
+          retry.style.display = "block";
+        }
+      }
+
+      document.getElementById("more").addEventListener("click", loadMore);
+      document.getElementById("retry").addEventListener("click", function () {
+        if (total) { loadMore(); } else { start(); }
+      });
+      document.getElementById("search").addEventListener("input", applyFilter);
+      showBlock();
+      start();
+    </script>
+  </body>
+</html>
